@@ -1,0 +1,471 @@
+{%- style -%}
+  .best-pair-section-{{ block.id }} {
+    padding-top: {{ block.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ block.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .best-pair-section-{{ block.id }} {
+      padding-top: {{ block.settings.padding_top }}px;
+      padding-bottom: {{ block.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{% if product.metafields.custom.product_bundle.value != blank %}
+<div class="best-pair-section best-pair-section-{{ block.id }}">
+  <div class="best-pairpage-width">
+    <!-- Header Section -->
+    <div class="best-pair-header">
+      <h2 class="best-pair-title">{{ block.settings.title }}</h2>
+    </div>
+
+    <!-- Bundle Wrapper -->
+    <div class="best-pair-wrapper">
+      <!-- Products Section -->
+      <div class="best-pair-products">
+        {% assign total_price = 0 %}
+        <div class="pair-items-container">
+          {% for pair in product.metafields.custom.product_bundle.value limit: 3 %}
+            {% assign variant = pair.variants.first %}
+            
+            <div class="pair-item">
+              <div class="pair-image">
+                {% if pair.featured_image %}
+                  <img 
+                    src="{{ pair.featured_image | img_url: '300x300' }}" 
+                    alt="{{ pair.title | escape }}"
+                    loading="lazy"
+                    width="300"
+                    height="300">
+                {% else %}
+                  <div class="pair-placeholder">No Image</div>
+                {% endif %}
+              </div>
+              <div class="pair-info">
+                <h3 class="pair-title">{{ pair.title }}</h3>
+                {% if block.settings.show_prices %}
+                  <div class="pair-price">{{ variant.price | money }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if forloop.last == false %}
+              <div class="pair-separator">+</div>
+            {% endif %}
+
+            {% assign total_price = total_price | plus: variant.price %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Info & Action Section -->
+      <div class="best-pair-info">
+        <div class="best-pair-total-section">
+          <p class="best-pair-label">Bundle Total:</p>
+          <h3 class="best-pair-price">{{ total_price | money }}</h3>
+        </div>
+
+        <p class="best-pair-description">{{ block.settings.description }}</p>
+
+        <!-- Add to Cart Form -->
+        <form method="post" action="/cart/add" class="best-pair-form">
+          {% for pair in product.metafields.custom.product_bundle.value limit: 3 %}
+            <input type="hidden" name="id[]" value="{{ pair.variants.first.id }}">
+          {% endfor %}
+          <button type="submit" class="button button--primary best-pair-button">
+            {{ block.settings.button_label }}
+          </button>
+        </form>
+
+        {% if block.settings.show_savings %}
+          <div class="best-pair-savings">
+            <p>💚 Save when you buy together!</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  /* Main Container */
+  .best-pair-section {
+    background: linear-gradient(135deg, rgba(150, 215, 43, 0.05) 0%, rgba(150, 215, 43, 0.02) 100%);
+  }
+
+  .best-pair-section .best-pair-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .best-pair-section .best-pair-title {
+    font-size: calc(var(--font-heading-scale, 1) * 2.2rem);
+    font-weight: 700;
+    margin: 0;
+    color: rgb(var(--color-foreground));
+    letter-spacing: -0.5px;
+  }
+
+  /* Wrapper & Layout */
+  .best-pair-section .best-pair-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    background: rgb(var(--color-background));
+    border-radius: var(--card-corner-radius, 1rem);
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    padding: 2rem;
+  }
+
+  .best-pair-section .best-pair-products {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .best-pair-section .pair-items-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  /* Pair Item */
+  .best-pair-section .pair-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .best-pair-section .pair-image {
+    width: 100%;
+    max-width: 200px;
+    aspect-ratio: 1;
+    border-radius: var(--media-radius, 0.8rem);
+    overflow: hidden;
+    background: rgb(var(--color-background));
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+  }
+
+  .best-pair-section .pair-image:hover {
+    transform: scale(1.05);
+  }
+
+  .best-pair-section .pair-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .best-pair-section .pair-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0f0f0;
+    color: #999;
+    font-size: 1.2rem;
+  }
+
+  .best-pair-section .pair-info {
+    text-align: center;
+    width: 100%;
+  }
+
+  .best-pair-section .pair-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 0.5rem 0;
+    color: rgb(var(--color-foreground));
+    line-height: 1.3;
+  }
+
+  .best-pair-section .pair-price {
+    font-size: 15px;
+    font-weight: 700;
+    color: #96d72b;
+  }
+
+  /* Separator */
+  .best-pair-section .pair-separator {
+    font-size: 2rem;
+    font-weight: 300;
+    color: #96d72b;
+    opacity: 0.6;
+  }
+
+  /* Info Section */
+  .best-pair-section .best-pair-info {
+    flex: 0.8;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .best-pair-section .best-pair-total-section {
+    background: rgba(150, 215, 43, 0.08);
+    padding: 1.5rem;
+    border-radius: 0.8rem;
+    border-left: 4px solid #96d72b;
+  }
+
+  .best-pair-section .best-pair-label {
+    font-size: 15px;
+    color: #666;
+    margin: 0 0 0.5rem 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  .best-pair-section .best-pair-price {
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin: 0;
+    color: #96d72b;
+  }
+
+  .best-pair-section .best-pair-description {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #666;
+    margin: 0;
+  }
+
+  /* Form & Button */
+  .best-pair-section .best-pair-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+.best-pair-section .best-pair-button {
+    width: 100%;
+    padding: 1.2rem 2rem;
+    font-size: 23px;
+    font-weight: 600;
+    background-color: #000000;
+    color: #ffffff;
+    border: none;
+    border-radius: 0.6rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+  .best-pair-section .best-pair-button:hover {
+    background-color: #7ab820;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(150, 215, 43, 0.3);
+  }
+
+  .best-pair-section .best-pair-button:active {
+    transform: translateY(0);
+  }
+.best-pair-section .best-pair-savings {
+    text-align: center;
+    padding: 1rem;
+    background: rgba(150, 215, 43, 0.1);
+    border-radius: 0.6rem;
+    font-size: 15px;
+    font-weight: 600;
+    color: #507a09;
+}
+
+  .best-pair-section .best-pair-savings p {
+    margin: 0;
+  }
+
+  /* Responsive Design */
+  @media screen and (max-width: 989px) {
+    .best-pair-section .best-pair-wrapper {
+      flex-direction: column;
+      gap: 2rem;
+      padding: 1.5rem;
+    }
+
+    .best-pair-section .best-pair-products {
+      width: 100%;
+    }
+
+    .best-pair-section .pair-items-container {
+      flex-direction: column;
+    }
+
+    .best-pair-section .pair-item {
+      width: 100%;
+      max-width: 250px;
+    }
+
+    .best-pair-section .best-pair-info {
+      width: 100%;
+      flex: 1;
+    }
+
+    .best-pair-section .best-pair-title {
+      font-size: 28px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .best-pair-section-{{ block.id }} {
+      padding-top: {{ block.settings.padding_top | times: 0.5 | round: 0 }}px;
+      padding-bottom: {{ block.settings.padding_bottom | times: 0.5 | round: 0 }}px;
+    }
+
+    .best-pair-section .best-pair-wrapper {
+      padding: 1rem;
+      gap: 1.5rem;
+    }
+
+    .best-pair-section .pair-items-container {
+      gap: 1rem;
+    }
+
+    .best-pair-section .pair-image {
+      max-width: 150px;
+    }
+
+    .best-pair-section .pair-title {
+      font-size: 14px;
+    }
+
+    .best-pair-section .pair-price {
+      font-size: 12px;
+    }
+
+    .best-pair-section .best-pair-price {
+      font-size: 24px;
+    }
+
+    .best-pair-section .best-pair-label {
+      font-size: 12px;
+    }
+
+    .best-pair-section .best-pair-button {
+      padding: 1rem 1.5rem;
+      font-size: 16px;
+    }
+
+    .best-pair-section .best-pair-title {
+      font-size: 22px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .best-pair-section .best-pair-wrapper {
+      padding: 0.75rem;
+    }
+
+    .best-pair-section .pair-item {
+      min-width: 120px;
+    }
+
+    .best-pair-section .pair-image {
+      max-width: 120px;
+    }
+
+    .best-pair-section .pair-separator {
+      font-size: 18px;
+    }
+
+    .best-pair-section .pair-title {
+      font-size: 12px;
+    }
+
+    .best-pair-section .pair-price {
+      font-size: 11px;
+    }
+
+    .best-pair-section .best-pair-total-section {
+      padding: 1rem;
+    }
+
+    .best-pair-section .best-pair-price {
+      font-size: 20px;
+    }
+
+    .best-pair-section .best-pair-label {
+      font-size: 11px;
+    }
+
+    .best-pair-section .best-pair-button {
+      padding: 0.8rem 1rem;
+      font-size: 14px;
+    }
+
+    .best-pair-section .best-pair-title {
+      font-size: 18px;
+    }
+  }
+</style>
+{% schema %}
+{
+  "name": "Best Pair Section",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Best Pair For You"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Discover our curated pairs - perfectly matched to complement each other!</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "Add Pair to Cart"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_prices",
+      "label": "Show Product Prices",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_savings",
+      "label": "Show Savings Message",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 36
+    }
+  ]
+}
+{% endschema %}

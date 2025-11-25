@@ -4,10 +4,16 @@
       <div class="shop-the-look-image">
         {% if product.metafields.custom.shop_the_look_main_image != blank %}
           <div class="shop-image">
-            <img src="{{ product.metafields.custom.shop_the_look_main_image | img_url: 'master' }}" alt="{{ product.title }}">
+         <img
+  src="{{ product.metafields.custom.shop_the_look_main_image | image_url: width: 800 }}"
+  alt="{{ product.title }}"
+  width="800"
+  height="{{ product.metafields.custom.shop_the_look_main_image.height | default: 800 }}"
+>
+
           </div>
         {% endif %}
-        {%- assign shop_look_products = product.metafields.custom.shop_the_look_product.value -%}
+
       </div>
       
       <div class="shop-the-product">
@@ -21,7 +27,12 @@
           {% for shop_product in product.metafields.custom.shop_the_look_product.value %}
             <div class="custom__product-rightinfo">
               <div class="product__image">
-                <img src="{{ shop_product.featured_media | img_url: '80x' }}" alt="{{ shop_product.title }}">
+<img 
+  src="{{ shop_product.featured_media | image_url: width: 80 }}" 
+  alt="{{ shop_product.title }}"
+  width="80"
+  height="{{ shop_product.featured_media.height | default: 80 }}"
+>
               </div>
               
               <div class="main-product-info">

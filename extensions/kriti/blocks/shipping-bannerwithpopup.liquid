@@ -1,0 +1,316 @@
+<section class="shipping-countdown-banner" style="background-color: {{ block.settings.bg_color }}; color: {{ block.settings.text_color }};">
+  <div class="page-width">
+    <div class="banner-inner">
+      <div class="banner-text">
+        <p>{{ block.settings.banner_text }}</p>
+      </div>
+
+      {% if block.settings.show_countdown %}
+        <div class="countdown-wrapper">
+          <span class="countdown-label">{{ block.settings.countdown_label }}</span>
+          <div class="countdown" id="countdown-{{ block.id }}" data-end-date="{{ block.settings.countdown_end_date }}" data-expired-text="{{ block.settings.expired_text }}"></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  const countdownElement = document.getElementById("countdown-{{ block.id }}");
+  
+  if (!countdownElement) return;
+
+  const endDateStr = countdownElement.getAttribute('data-end-date');
+  const expiredText = countdownElement.getAttribute('data-expired-text');
+  
+  let endDate;
+  
+  // Robust date parsing supporting multiple formats
+  try {
+    // Try parsing YYYY-MM-DD HH:MM:SS format first
+    if (endDateStr.includes(' ')) {
+      const [datePart, timePart] = endDateStr.split(' ');
+      endDate = new Date(`${datePart}T${timePart}Z`).getTime();
+    } else {
+      endDate = new Date(endDateStr).getTime();
+    }
+    
+    // Fallback to ISO format if above fails
+    if (isNaN(endDate)) {
+      endDate = new Date(endDateStr.replace(' ', 'T') + 'Z').getTime();
+    }
+  } catch (e) {
+    console.error('Date parsing error:', e);
+  }
+
+  if (isNaN(endDate)) {
+    countdownElement.innerHTML = '<span class="error-text">Invalid date format</span>';
+    return;
+  }
+
+  let countdownInterval;
+  
+  function updateCountdown() {
+    const now = new Date().getTime();
+    const distance = endDate - now;
+
+    if (distance <= 0) {
+      countdownElement.innerHTML = `<span class="expired-text">${expiredText}</span>`;
+      if (countdownInterval) clearInterval(countdownInterval);
+      return;
+    }
+
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    countdownElement.innerHTML = `
+      ${days > 0 ? `<div class="count-box"><span class="count-number">${days}</span><small class="count-label">day${days !== 1 ? 's' : ''}</small></div>` : ''}
+      <div class="count-box"><span class="count-number">${String(hours).padStart(2, '0')}</span><small class="count-label">hour${hours !== 1 ? 's' : ''}</small></div>
+      <div class="count-box"><span class="count-number">${String(minutes).padStart(2, '0')}</span><small class="count-label">min${minutes !== 1 ? 's' : ''}</small></div>
+      <div class="count-box"><span class="count-number">${String(seconds).padStart(2, '0')}</span><small class="count-label">sec${seconds !== 1 ? 's' : ''}</small></div>
+    `;
+  }
+
+  updateCountdown();
+  countdownInterval = setInterval(updateCountdown, 1000);
+  
+  // Cleanup on page unload
+  window.addEventListener('beforeunload', function() {
+    if (countdownInterval) clearInterval(countdownInterval);
+  });
+})();
+</script>
+
+<style>
+  .shipping-countdown-banner {
+    padding: 14px 0;
+    text-align: center;
+    font-family: var(--font-body-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shipping-countdown-banner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  }
+
+  .shipping-countdown-banner::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  }
+
+  .shipping-countdown-banner .page-width {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .shipping-countdown-banner .banner-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+
+  .shipping-countdown-banner .banner-text p {
+    font-size: 15px;
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    line-height: 1.4;
+  }
+
+  .shipping-countdown-banner .countdown-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+  }
+
+  .shipping-countdown-banner .countdown-label {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    opacity: 0.95;
+  }
+
+  .shipping-countdown-banner .countdown {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .shipping-countdown-banner .count-box {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    padding: 6px 10px;
+    min-width: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .shipping-countdown-banner .count-box:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .shipping-countdown-banner .count-number {
+    display: block;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+  }
+
+  .shipping-countdown-banner .count-label {
+    font-size: 10px;
+    display: block;
+    opacity: 0.85;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  .shipping-countdown-banner .expired-text {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    opacity: 0.9;
+  }
+
+  .shipping-countdown-banner .error-text {
+    font-size: 13px;
+    opacity: 0.7;
+    font-style: italic;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .shipping-countdown-banner {
+      padding: 12px 0;
+    }
+
+    .shipping-countdown-banner .banner-inner {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shipping-countdown-banner .banner-text p {
+      font-size: 14px;
+    }
+
+    .shipping-countdown-banner .countdown-label {
+      font-size: 13px;
+    }
+
+    .shipping-countdown-banner .count-box {
+      min-width: 42px;
+      padding: 5px 8px;
+    }
+
+    .shipping-countdown-banner .count-number {
+      font-size: 16px;
+    }
+
+    .shipping-countdown-banner .count-label {
+      font-size: 9px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .shipping-countdown-banner .countdown {
+      gap: 4px;
+    }
+
+    .shipping-countdown-banner .count-box {
+      min-width: 38px;
+      padding: 4px 6px;
+    }
+
+    .shipping-countdown-banner .count-number {
+      font-size: 14px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Shipping Banner",
+    "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "banner_text",
+      "label": "Banner Text",
+      "default": " Free Shipping on Orders Over $50!"
+    },
+    {
+      "type": "header",
+      "content": "Countdown Timer Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Show Countdown Timer",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "Countdown Label",
+      "default": "Sale ends in:",
+      "info": "Text displayed before the countdown timer"
+    },
+    {
+      "type": "text",
+      "id": "countdown_end_date",
+      "label": "Countdown End Date",
+      "default": "2025-12-31 23:59:59",
+      "info": "Format: YYYY-MM-DD HH:MM:SS (24-hour format)"
+    },
+    {
+      "type": "text",
+      "id": "expired_text",
+      "label": "Text After Countdown Ends",
+      "default": "Sale ended"
+    },
+    {
+      "type": "header",
+      "content": "Color Settings"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    }
+  ]
+}
+{% endschema %}
