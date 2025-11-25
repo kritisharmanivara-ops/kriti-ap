@@ -1,0 +1,428 @@
+<div id="sticky-add-to-cart-bar" style="display:none;">
+  <style>
+    #sticky-add-to-cart-bar {
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 9999 !important;
+      margin: 0 !important;
+      padding: 20px 32px !important;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 
+        0 -10px 40px rgba(102, 126, 234, 0.3),
+        0 -1px 0 rgba(255, 255, 255, 0.2) inset;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      gap: 24px;
+      animation: slideUpBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    @keyframes slideUpBounce {
+      0% {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+      70% {
+        transform: translateY(-5px);
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    #sticky-add-to-cart-bar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    
+    #sticky-add-to-cart-bar .product-info {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    
+    #sticky-add-to-cart-bar .product-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 6px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    #sticky-add-to-cart-bar .product-price {
+      font-size: 16px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0;
+      line-height: 1.3;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+    }
+    
+    #sticky-add-to-cart-bar .controls-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    #sticky-add-to-cart-bar select {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      padding: 12px 40px 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a5568;
+      cursor: pointer;
+      min-width: 180px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='14' height='9' viewBox='0 0 14 9' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L7 7.5L13 1.5' stroke='%23667eea' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      box-shadow: 
+        0 4px 12px rgba(102, 126, 234, 0.2),
+        0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+    }
+    
+    #sticky-add-to-cart-bar select:hover {
+      background: #ffffff;
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+      box-shadow: 
+        0 8px 20px rgba(102, 126, 234, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+    }
+    
+    #sticky-add-to-cart-bar select:focus {
+      outline: none;
+      border-color: #ffd89b;
+      box-shadow: 
+        0 0 0 4px rgba(255, 216, 155, 0.3),
+        0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    #sticky-add-to-cart-bar button {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 36px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      min-width: 180px;
+      white-space: nowrap;
+      box-shadow: 
+        0 8px 24px rgba(245, 87, 108, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      font-size: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    #sticky-add-to-cart-bar button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    #sticky-add-to-cart-bar button:hover:not(:disabled)::before {
+      left: 100%;
+    }
+    
+    #sticky-add-to-cart-bar button:hover:not(:disabled) {
+      background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 
+        0 12px 32px rgba(245, 87, 108, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+    }
+    
+    #sticky-add-to-cart-bar button:active:not(:disabled) {
+      transform: translateY(-1px) scale(0.98);
+      box-shadow: 
+        0 6px 16px rgba(245, 87, 108, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+    }
+    
+    #sticky-add-to-cart-bar button:disabled {
+      background: linear-gradient(135deg, #a0aec0 0%, #718096 100%);
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Floating particles effect */
+    #sticky-add-to-cart-bar .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: float 3s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) translateX(0);
+        opacity: 0.6;
+      }
+      50% {
+        transform: translateY(-20px) translateX(10px);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #sticky-add-to-cart-bar {
+        padding: 18px 24px;
+        gap: 18px;
+      }
+      
+      #sticky-add-to-cart-bar .product-title {
+        font-size: 16px;
+      }
+      
+      #sticky-add-to-cart-bar .product-price {
+        font-size: 15px;
+      }
+      
+      #sticky-add-to-cart-bar .controls-wrapper {
+        gap: 12px;
+      }
+      
+      #sticky-add-to-cart-bar select {
+        min-width: 150px;
+        padding: 11px 36px 11px 14px;
+      }
+      
+      #sticky-add-to-cart-bar button {
+        min-width: 150px;
+        padding: 12px 28px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      #sticky-add-to-cart-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 20px 24px 24px;
+        gap: 16px;
+      }
+      
+      #sticky-add-to-cart-bar .product-info {
+        text-align: center;
+      }
+      
+      #sticky-add-to-cart-bar .controls-wrapper {
+        flex-direction: column;
+        gap: 12px;
+      }
+      
+      #sticky-add-to-cart-bar select {
+        width: 100%;
+        min-width: auto;
+      }
+      
+      #sticky-add-to-cart-bar button {
+        width: 100%;
+        min-width: auto;
+        padding: 16px 24px;
+        font-size: 14px;
+      }
+    }
+  </style>
+
+  <form method="post" action="/cart/add" novalidate style="display:flex; align-items:center; width:100%; gap: 24px;">
+    <div class="product-info">
+      <p class="product-title">{{ product.title }}</p>
+      <p class="product-price">{{ product.price_min | money_with_currency }}</p>
+    </div>
+
+    <div class="controls-wrapper">
+      {% if product.variants.size > 1 %}
+        <select name="id" aria-label="Select variant">
+          {% for variant in product.variants %}
+            {% if variant.available %}
+              <option value="{{ variant.id }}">{{ variant.title }} — {{ variant.price | money_with_currency }}</option>
+            {% else %}
+              <option value="{{ variant.id }}" disabled>{{ variant.title }} — Sold out</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+      {% else %}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      {% endif %}
+
+      <button
+        type="submit"
+        {% if product.selected_or_first_available_variant.available == false %}
+        disabled
+        {% endif %}
+      >
+        {{ block.settings.button_text }}
+      </button>
+    </div>
+  </form>
+  
+  <!-- Decorative particles -->
+  <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+  <div class="particle" style="left: 25%; animation-delay: 1s;"></div>
+  <div class="particle" style="left: 45%; animation-delay: 2s;"></div>
+  <div class="particle" style="left: 65%; animation-delay: 0.5s;"></div>
+  <div class="particle" style="left: 85%; animation-delay: 1.5s;"></div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const stickyBar = document.getElementById('sticky-add-to-cart-bar');
+    if (!stickyBar) return;
+
+    // Move sticky bar to body to avoid CSS conflicts
+    document.body.appendChild(stickyBar);
+
+    let isVisible = false;
+
+function toggleStickyBar() {
+  const scrollPosition = window.scrollY || window.pageYOffset;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const scrollPercent = (scrollPosition / docHeight) * 100;
+
+  const shouldShow = scrollPercent > 50; // show only if scrolled past 50%
+
+  if (shouldShow && !isVisible) {
+    stickyBar.style.display = 'flex';
+    void stickyBar.offsetWidth; // restart animation
+    isVisible = true;
+  } else if (!shouldShow && isVisible) {
+    stickyBar.style.display = 'none';
+    isVisible = false;
+  }
+}
+
+
+    // Update variant input on select change
+    const variantSelect = stickyBar.querySelector('select[name="id"]');
+    const addToCartButton = stickyBar.querySelector('button[type="submit"]');
+    const priceElement = stickyBar.querySelector('.product-price');
+
+    if (variantSelect) {
+      variantSelect.addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+
+        // Update button state
+        addToCartButton.disabled = selectedOption.disabled;
+
+        // Extract and update price from option text
+        const optionText = selectedOption.text;
+        const priceMatch = optionText.match(/—\s*(.+)$/);
+
+        if (priceMatch && priceElement) {
+          priceElement.textContent = priceMatch[1].trim();
+        }
+      });
+    }
+
+    // Throttle scroll event for better performance
+    let scrollTimeout;
+    window.addEventListener('scroll', function() {
+      if (scrollTimeout) {
+        window.cancelAnimationFrame(scrollTimeout);
+      }
+      scrollTimeout = window.requestAnimationFrame(toggleStickyBar);
+    }, { passive: true });
+
+    // Call once on load to show sticky bar immediately
+    toggleStickyBar();
+  });
+</script>
+
+
+{% schema %}
+{
+  "name": "Sticky Add to Cart",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Add to Cart"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Sticky Bar Background Color",
+      "default": "#667eea",
+      "info": "Note: Custom gradient will override this"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button Background Color",
+      "default": "#f093fb",
+      "info": "Note: Custom gradient will override this"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Button Hover Background Color",
+      "default": "#f5576c",
+      "info": "Note: Custom gradient will override this"
+    },
+    {
+      "type": "color",
+      "id": "product_title_color",
+      "label": "Product Title Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "product_price_color",
+      "label": "Product Price Color",
+      "default": "#ffd89b"
+    }
+  ]
+}
+{% endschema %}
