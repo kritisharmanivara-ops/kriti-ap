@@ -20,10 +20,11 @@ export default function App() {
           <NavMenu>
           <a href="/" rel="home" />
             {/* <a href="/pagename">{t("NavigationMenu.pageName")}</a> */}
-      <a href="/about">About</a>
-            <a href="/settings">Settings</a>
-                    <a href="/api">Api</a>
-          </NavMenu>
+          <a href="/product-bundles">Product Bundles</a>
+          <a href="/about">About</a>
+          <a href="/settings">Settings</a>
+          <a href="/api">Api</a>
+        </NavMenu>
           <Routes pages={pages} />
         </QueryProvider>
       </BrowserRouter>

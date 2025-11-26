@@ -1,0 +1,115 @@
+{% comment %}
+Product Bundle Display Section
+Fetches bundle data from your app & shows bundled items on the PDP.
+{% endcomment %}
+
+<div id="bundle-container" class="bundle-wrapper">
+  <p>Loading bundle products...</p>
+</div>
+
+<script>
+  async function loadProductBundle() {
+    const shopifyNumericId = "{{ product.id }}"; // e.g., 123456789
+    const productId = parseInt(shopifyNumericId);
+
+    try {
+      const response = await fetch(`/api/bundles/${productId}`);
+      const data = await response.json();
+
+      if (!data.success || !data.bundle) {
+        document.getElementById("bundle-container").innerHTML =
+          "<p>No bundle found for this product.</p>";
+        return;
+      }
+
+      const bundleIds = data.bundle.selectedProductIds || [];
+      if (bundleIds.length === 0) {
+        document.getElementById("bundle-container").innerHTML =
+          "<p>No products added in bundle.</p>";
+        return;
+      }
+
+      renderBundle(bundleIds);
+    } catch (error) {
+      console.error("Bundle fetch error:", error);
+      document.getElementById("bundle-container").innerHTML =
+        "<p>Error loading bundle.</p>";
+    }
+  }
+
+  async function renderBundle(productIds) {
+    const container = document.getElementById("bundle-container");
+
+    // Build storefront URLs for each product
+    const itemsHTML = productIds
+      .map((id) => {
+        const gid = `gid://shopify/Product/${id}`;
+        return `
+          <div class="bundle-item">
+            <p><strong>Product ID:</strong> ${id}</p>
+            <a href="/products/${id}" class="bundle-link">View Product</a>
+          </div>
+        `;
+      })
+      .join("");
+
+    container.innerHTML = `
+      <div class="bundle-section">
+        <h3>Frequently Bought Together</h3>
+        <p>${productIds.length} bundle product(s)</p>
+
+        <div class="bundle-items">
+          ${itemsHTML}
+        </div>
+      </div>
+    `;
+  }
+
+  document.addEventListener("DOMContentLoaded", loadProductBundle);
+</script>
+
+<style>
+  .bundle-section {
+    background: #f8f8f8;
+    padding: 20px;
+    border-radius: 10px;
+    margin: 25px 0;
+  }
+
+  .bundle-section h3 {
+    margin-bottom: 10px;
+    font-size: 18px;
+  }
+
+  .bundle-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+    margin-top: 15px;
+  }
+
+  .bundle-item {
+    background: white;
+    border: 1px solid #ddd;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: left;
+  }
+
+  .bundle-link {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 14px;
+    color: #007acc;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Product Bundle Display",
+  "target": "section",
+  "settings": [
+    { "type": "color", "id": "colour", "label": "Star Colour", "default": "#ff0000" }
+  ]
+}
+{% endschema %}
